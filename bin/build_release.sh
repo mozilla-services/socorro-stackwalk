@@ -18,7 +18,7 @@ DIR=$(dirname $0)
 source $DIR/utils.sh
 
 # From: https://github.com/rust-minidump/rust-minidump
-MINIDUMP_REV=v0.27.0
+MINIDUMP_REV=v0.26.0
 
 # From: https://github.com/mozilla/symbolicate-stacks
 SYMBOLICATE_REV=0.4.0
