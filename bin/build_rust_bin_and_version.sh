@@ -27,9 +27,13 @@ echo ">>> fetching ${BIN_NAME} rev ${GIT_REV} ..."
 
 CHECKOUT=$(mktemp -d)
 trap 'rm -rf -- "$CHECKOUT"' EXIT
-# Shallow clone the requested revision
+# Shallow fetch the requested revision (tag/branch/commit).
+# This is equivalent to `git clone --depth 1 --revision ...`, but that requires
+# git 2.49, and the docker container has git 2.39.
+git init --quiet "$CHECKOUT"
+git -C "$CHECKOUT" fetch --quiet --depth 1 "$GIT_REPO" "$GIT_REV"
 # advice.detachedHead=false silences the unnecessary warning about a detached HEAD
-git -c advice.detachedHead=false clone --quiet --depth 1 --revision $GIT_REV $GIT_REPO $CHECKOUT
+git -C "$CHECKOUT" -c advice.detachedHead=false checkout --quiet FETCH_HEAD
 
 # Derive the rev date from the commit information
 REV_DATE=$(git-commit-date $CHECKOUT)
