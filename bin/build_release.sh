@@ -15,7 +15,7 @@ set -euo pipefail
 
 DIR=$(dirname $0)
 
-source $DIR/utils.sh
+source "$DIR/utils.sh"
 
 # From: https://github.com/rust-minidump/rust-minidump
 MINIDUMP_REV=v0.26.0
@@ -31,8 +31,8 @@ fi
 # Clean up the build directory to avoid polluting the release tarball.
 rm -rf ./build/
 
-$DIR/build_rust_bin_and_version.sh https://github.com/rust-minidump/rust-minidump.git $MINIDUMP_REV minidump-stackwalk 
-$DIR/build_rust_bin_and_version.sh https://github.com/mozilla/symbolicate-stacks.git $SYMBOLICATE_REV symbolicate-stacks 
+"$DIR/build_rust_bin_and_version.sh" https://github.com/rust-minidump/rust-minidump.git $MINIDUMP_REV minidump-stackwalk 
+"$DIR/build_rust_bin_and_version.sh" https://github.com/mozilla/symbolicate-stacks.git $SYMBOLICATE_REV symbolicate-stacks 
 
 RELEASE_REV=$(git rev-parse --short HEAD)
 RELEASE_DATE=$(git-commit-date .)
