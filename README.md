@@ -14,6 +14,12 @@ This is the repository for building
 2. `make shell` gets you into a shell in the Docker container
 3. `bin/build_release.sh` builds the tools and puts a release in `releases/`
 
+Note: The release script targets the same architecture as the machine the Socorro processor runs on
+(`x86_64-unknown-linux-gnu`, which Docker refers to as `linux/amd64`). If your development machine
+has a different architecture and default platform (for example, Apple Silicon), you need to prepend
+`DOCKER_DEFAULT_PLATFORM=linux/amd64` to `make clean`, `make build` and `make shell`, so the
+container runs as `x86_64` and can build for that target.
+
 ## Without docker:
 
 1. `bin/build_release.sh` builds the tools and puts a release in `releases/`
