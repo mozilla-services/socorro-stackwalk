@@ -78,6 +78,8 @@ def symbolscache_size(symbolscache):
 
 
 class Test(ABC):
+    binary: str
+
     def __init__(self, regr_dir, label):
         self.label = label
         self.output_dir = regr_dir / self.label
@@ -131,7 +133,7 @@ class Test(ABC):
             with open(str(self.test.timing_file), "a") as fp:
                 fp.write(",".join(row) + "\n")
 
-    def create(self, crashid) -> type[Test.Instance]:
+    def create(self, crashid) -> Instance:
         return self.__class__.Instance(self, crashid)
 
 
@@ -271,7 +273,7 @@ def main(ctx, binary, crashidfile):
     # The symbolicate no-cache tests are run first after the stackwalker tests
     # so that we can take advantage of it clearing the cache (its use of the
     # cache dir may be different than that of the stackwalker).
-    tests = [
+    tests: list[Test] = [
         StackwalkerTest(
             regr_dir=regr_dir,
             crashdata_dir=crashdata_dir,
