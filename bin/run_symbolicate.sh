@@ -4,10 +4,11 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-# Usage: ./bin/run_symbolicate.sh [CRASHID]
+# Usage: ./bin/run_symbolicate.sh [CRASHID]...
 #
 # This runs symbolicate-stacks just like it runs in the crash ingestion
-# processor. This will help debug symbolication problems.
+# processor. This will help debug symbolication problems. If no crash ids are
+# provided, they are read from lines of stdin.
 
 set -euo pipefail
 
@@ -19,14 +20,9 @@ SYMBOLSCACHE="./symbols_cache"
 SYMBOLS_URL="https://symbols.mozilla.org/try"
 
 if [[ $# -eq 0 ]]; then
-    if [ -t 0 ]; then
-        # If stdin is a terminal, then there's no input
-        echo "Usage: run_symbolicate.sh CRASHID"
-        exit 1
-    fi
-
-    # stdin is not a terminal, so pull the args from there
-    set -- ${@:-$(</dev/stdin)}
+    # No arguments, so pull the args from stdin
+    mapfile -t CRASH_IDS
+    set -- "${CRASH_IDS[@]}"
 fi
 
 hash fetch-data 2>/dev/null || { echo >&2 "fetch-data is not installed. Run 'pip install crashstats-tools'. Exiting."; exit 1; }
