@@ -242,10 +242,10 @@ def process_crashid(
 @click.command()
 @click.option("--binary",
     multiple=True,
-    default="all",
+    default=[StackwalkerTest.binary,SymbolicateTest.binary],
     help="The binaries to test. May be specified zero or more times.",
     type=click.Choice([StackwalkerTest.binary,SymbolicateTest.binary]),
-    show_default=True
+    show_default="all",
 )
 @click.argument("crashidfile", type=click.Path(exists=True))
 @click.pass_context
