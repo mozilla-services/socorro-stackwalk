@@ -1,0 +1,54 @@
+#!/bin/bash
+
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Usage: ./bin/run_symbolicate.sh [CRASHID]...
+#
+# This runs symbolicate-stacks just like it runs in the crash ingestion
+# processor. This will help debug symbolication problems. If no crash ids are
+# provided, they are read from lines of stdin.
+
+set -euo pipefail
+
+DATADIR=./crashdata_tmp
+SYMBOLICATE="./build/bin/symbolicate-stacks"
+SYMBOLSCACHE="./symbols_cache"
+
+# This will pull symbols from the symbols server
+SYMBOLS_URL="https://symbols.mozilla.org/try"
+
+if [[ $# -eq 0 ]]; then
+    # No arguments, so pull the args from stdin
+    mapfile -t CRASH_IDS
+    set -- "${CRASH_IDS[@]}"
+fi
+
+hash fetch-data 2>/dev/null || { echo >&2 "fetch-data is not installed. Run 'pip install crashstats-tools'. Exiting."; exit 1; }
+
+mkdir "${DATADIR}" || true
+
+findcrash() {
+    local CRASHID
+    CRASHID=$1
+    find "${DATADIR}/raw_crash/" -name "${CRASHID}" -type f
+}
+
+for CRASHID in "$@"
+do
+    # Pull down the data for the crash if we don't have it yet.
+    if [ -z "$(findcrash ${CRASHID})" ]; then
+        echo "Fetching crash data..."
+        fetch-data --raw "${DATADIR}" "${CRASHID}"
+    fi
+
+    RAWCRASHFILE=$(findcrash ${CRASHID})
+
+    "${SYMBOLICATE}" \
+        --input-file="${RAWCRASHFILE}" \
+        --output-file="${CRASHID}.symbolicate.json" \
+        "symbol_servers.breakpad = [\"${SYMBOLS_URL}\"]" \
+        "symbol_servers.windows = [\"${SYMBOLS_URL}\"]" \
+        "cache.directory = \"${SYMBOLSCACHE}\""
+done
