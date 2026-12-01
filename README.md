@@ -80,6 +80,28 @@ To regression test changes:
      by the symbolicator): `--crash_report_keys=StackTraces`
    - For a mix, include both of the above flags (they combine as a binary OR). This set of crashes
      will be able to be meaningfully processed by the stackwalker, the symbolicator, or both.
+   
+   You can also get a larger set of crashes and filter them locally to get subsets of crashes which
+   can be processed by one binary or both (bash example):
+   ```
+   # Example time range of 1 hour, which generates enough crash documents to get 10 crash IDs at least in the first two cases (see Note on third case).
+   RANGE=(--date='>=2026-11-30T12:00:00' --date='<2026-11-30T13:00:00')
+   COLS=(--_columns=uuid --_columns=crash_report_keys --format=tab --num=all)
+   
+   # Legacy crash reports with a minidump but no `StackTraces` (for `minidump-stackwalk` binary)
+   supersearch --crash_report_keys=upload_file_minidump "${RANGE[@]}" "${COLS[@]}" \
+     | grep -v "'StackTraces'" | cut -f1 | grep -v '^uuid$' | head -10 > minidump_and_no_stacktraces.txt
+   
+   # Crash reports with a minidump and `StackTraces` (for both binaries)
+   supersearch --crash_report_keys=StackTraces "${RANGE[@]}" "${COLS[@]}" \
+     | grep "'upload_file_minidump'" | cut -f1 | head -10 > minidump_and_stacktraces.txt
+   
+   # Crash pings and crash reports with no minidump but with `StackTraces` (for `symbolicate-stacks` binary)
+   # Note: This search will likely be empty until crash pings are in Socorro.
+   # See https://mozilla-hub.atlassian.net/browse/CRINGE-368
+   supersearch --crash_report_keys=StackTraces "${RANGE[@]}" "${COLS[@]}" \
+     | grep -v "'upload_file_minidump'" | cut -f1 | grep -v '^uuid$' | head -10 > no_minidump_and_stacktraces.txt
+   ```
 
 3. Run regression tests on it:
 
