@@ -48,8 +48,8 @@ def fetch_data(crashdata_dir, crashid, need_dumps):
     raw_crash = get_raw_crash_path(crashdata_dir, crashid)
     dump = get_dump_path(crashdata_dir, crashid)
 
-    if os.path.exists(raw_crash) and os.path.exists(dump):
-        click.echo(f"Already fetched {raw_crash} and {dump}")
+    if os.path.exists(raw_crash) and (not need_dumps or os.path.exists(dump)):
+        click.echo(f"Already fetched {raw_crash}{f" and {dump}" if need_dumps else ""}")
         return
 
     args = [
