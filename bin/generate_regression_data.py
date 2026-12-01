@@ -14,6 +14,7 @@ and after a change and then look at how things changed.
 
 from abc import ABC, abstractmethod
 import datetime
+import json
 import os
 import pathlib
 import shutil
@@ -49,7 +50,8 @@ def fetch_data(crashdata_dir, crashid, need_dumps):
     dump = get_dump_path(crashdata_dir, crashid)
 
     if os.path.exists(raw_crash) and (not need_dumps or os.path.exists(dump)):
-        click.echo(f"Already fetched {raw_crash}{f" and {dump}" if need_dumps else ""}")
+        and_dump = f" and {dump}" if need_dumps else ""
+        click.echo(f"Already fetched {raw_crash}{and_dump}")
         return
 
     args = [
@@ -93,6 +95,13 @@ class Test(ABC):
             )
             click.get_current_context().exit(1)
 
+    @abstractmethod
+    def _skip_reason(self, crashid) -> str | None:
+        """
+        Return a `str` reason for skipping the given crash, or `None` if it should not be skipped.
+        """
+        pass
+
     class Instance(ABC):
         def __init__(self, test, crashid):
             self.test = test
@@ -133,8 +142,12 @@ class Test(ABC):
             with open(str(self.test.timing_file), "a") as fp:
                 fp.write(",".join(row) + "\n")
 
-    def create(self, crashid) -> Instance:
-        return self.__class__.Instance(self, crashid)
+    def create(self, crashid) -> Instance | str:
+        """
+        Create an instance of the test for the given crash ID, or return a
+        `str` reason for skipping.
+        """
+        return self._skip_reason(crashid) or self.__class__.Instance(self, crashid)
 
 
 class StackwalkerTest(Test):
@@ -146,6 +159,10 @@ class StackwalkerTest(Test):
         self.symbolscache = SYMBOLS_CACHE
         self.symbolsurl = SYMBOLS_URL
         self.crashdata_dir = crashdata_dir
+
+    def _skip_reason(self, crashid):
+        if not os.path.exists(get_dump_path(self.crashdata_dir, crashid)):
+            return "no minidump"
 
     class Instance(Test.Instance):
         def loop_setup(self):
@@ -198,6 +215,14 @@ class SymbolicateTest(Test):
         self.crashdata_dir = crashdata_dir
         self.cache = cache
 
+    def _skip_reason(self, crashid):
+        with open(get_raw_crash_path(self.crashdata_dir, crashid)) as fp:
+            raw_crash = json.load(fp)
+        if "StackTraces" not in raw_crash:
+            # StackTraces is a protected annotation, so it's also missing if the
+            # API token lacks the "View Personal Identifiable Information" permission.
+            return "no StackTraces annotation"
+
     class Instance(Test.Instance):
         def loop_setup(self):
             if not self.test.cache:
@@ -236,7 +261,11 @@ def process_crashid(
 ):
     """Processes a crashid generating test data."""
     for test in tests:
-        test.create(crashid).run()
+        instance = test.create(crashid)
+        if isinstance(instance, str):
+            click.echo(f"{test.label} skipped: {instance}")
+            continue
+        instance.run()
 
 
 @click.command()
