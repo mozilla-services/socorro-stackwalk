@@ -18,10 +18,10 @@ DIR=$(dirname $0)
 source "$DIR/utils.sh"
 
 # From: https://github.com/rust-minidump/rust-minidump
-MINIDUMP_REV=v0.26.0
+MINIDUMP_REV=v0.28.0
 
 # From: https://github.com/mozilla/symbolicate-stacks
-SYMBOLICATE_REV=0.4.0
+SYMBOLICATE_REV=0.5.0
 
 if [ -n "$(git status --porcelain)" ]; then
     >&2 echo "working directory not clean: refusing to create release"
