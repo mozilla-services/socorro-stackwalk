@@ -32,6 +32,7 @@ Once you've built the tools, you can use them. They'll be in `build/bin/`.
 There are wrapper scripts that run the binaries (and require [API access](#API)):
 - run the stackwalker with `bin/run_mdsw.sh CRASHID`
 - run the symbolicator with `bin/run_symbolicate.sh CRASHID`
+- run the stackwalker piped into the symbolicator with `bin/run_mdsw_and_symbolicate.sh CRASHID`
 
 
 ## API
