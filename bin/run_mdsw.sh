@@ -45,6 +45,26 @@ do
     # Find the raw crash file
     RAWCRASHFILE=$(find "${DATADIR}/raw_crash/" -name "${CRASHID}" -type f)
 
+    # NOTE: this should be removed once bug 2083855 is deployed, after which
+    # point the stackwalker will always be run with `--no-symbolication`. The
+    # regression scripts sould also be updated at that time. For now, we keep
+    # symbolication there to ease comparison between versions; when we remove
+    # the flag in the future, we won't be changing versions, so the regression
+    # comparison will be unnecessary.
+    echo "Running stackwalker with symbolication..."
+    "${STACKWALKER}" \
+        --evil-json="${RAWCRASHFILE}" \
+        --symbols-cache="${SYMBOLSCACHE}/cache" \
+        --symbols-tmp="${SYMBOLSCACHE}/tmp" \
+        --no-color \
+        ${SYMBOLS} \
+        --output-file="${CRASHID}.symbols.dump.json" \
+        --log-file="${CRASHID}.symbols.dump.log" \
+        --json \
+        --verbose=debug \
+        "${DATADIR}/upload_file_minidump/${CRASHID}"
+
+    echo "Running stackwalker without symbolication..."
     "${STACKWALKER}" \
         --evil-json="${RAWCRASHFILE}" \
         --symbols-cache="${SYMBOLSCACHE}/cache" \
@@ -55,5 +75,6 @@ do
         --log-file="${CRASHID}.dump.log" \
         --json \
         --verbose=debug \
+        --no-symbolication \
         "${DATADIR}/upload_file_minidump/${CRASHID}"
 done
