@@ -47,7 +47,7 @@ do
 
     # NOTE: this should be removed once bug 2083855 is deployed, after which
     # point the stackwalker will always be run with `--no-symbolication`. The
-    # regression scripts sould also be updated at that time. For now, we keep
+    # regression scripts should also be updated at that time. For now, we keep
     # symbolication there to ease comparison between versions; when we remove
     # the flag in the future, we won't be changing versions, so the regression
     # comparison will be unnecessary.

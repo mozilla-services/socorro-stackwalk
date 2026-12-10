@@ -6,9 +6,10 @@
 
 # Usage: ./bin/run_mdsw_and_symbolicate.sh [CRASHID]...
 #
-# This runs minidump-stackwalk piped into symbolicate-stacks just like it runs
-# in the crash ingestion processor. This will help debug symbolication
-# problems. If no crash ids are provided, they are read from lines of stdin.
+# This runs minidump-stackwalk piped into symbolicate-stacks the way the crash
+# ingestion processor will process crash reports with a minidump once bug
+# 2083855 is deployed. This will help debug symbolication problems. If no crash
+# ids are provided, they are read from lines of stdin.
 
 set -euo pipefail
 
@@ -54,12 +55,14 @@ do
         --symbols-tmp="${SYMBOLSCACHE}/tmp" \
         --no-color \
         --symbols-url=${SYMBOLS_URL} \
-        --log-file="${CRASHID}.dump.log" \
+        --output-file="${CRASHID}.mdsw_symbolicate.dump.json" \
+        --log-file="${CRASHID}.mdsw_symbolicate.dump.log" \
         --json \
         --verbose=debug \
         --no-symbolication \
-        "${DATADIR}/upload_file_minidump/${CRASHID}" \
-    | "${SYMBOLICATE}" \
+        "${DATADIR}/upload_file_minidump/${CRASHID}"
+    "${SYMBOLICATE}" \
+        --input-file="${CRASHID}.mdsw_symbolicate.dump.json" \
         --output-file="${CRASHID}.mdsw_symbolicate.json" \
         "symbol_servers.breakpad = [\"${SYMBOLS_URL}\"]" \
         "symbol_servers.windows = [\"${SYMBOLS_URL}\"]" \
