@@ -50,5 +50,5 @@ do
         --output-file="${CRASHID}.symbolicate.json" \
         "symbol_servers.breakpad = [\"${SYMBOLS_URL}\"]" \
         "symbol_servers.windows = [\"${SYMBOLS_URL}\"]" \
-        "cache.directory = \"${SYMBOLSCACHE}\""
+        "cache.directory = \"${SYMBOLSCACHE}/cache\""
 done
