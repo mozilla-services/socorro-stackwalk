@@ -6,10 +6,11 @@
 
 # Usage: ./bin/run_mdsw_and_symbolicate.sh [CRASHID]...
 #
-# This runs minidump-stackwalk piped into symbolicate-stacks the way the crash
-# ingestion processor will process crash reports with a minidump once bug
-# 2083855 is deployed. This will help debug symbolication problems. If no crash
-# ids are provided, they are read from lines of stdin.
+# This runs minidump-stackwalk and passes its output file as the input file to
+# symbolicate-stacks, the way the crash ingestion processor will process crash
+# reports with a minidump once bug 2083855 is deployed. This will help debug
+# symbolication problems. If no crash ids are provided, they are read from
+# lines of stdin.
 
 set -euo pipefail
 
